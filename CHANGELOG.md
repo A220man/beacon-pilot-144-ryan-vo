@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## Unreleased — drift confidence-band overlap
+
+- Add `band_overlap` Jaccard coefficient to `compare_evaluations` for graded confidence-band separation (0.0 disjoint … 1.0 identical).
+- New test `test_band_overlap_coefficient` in `backend/tests/test_evaluations.py`.
+
 ## 1.7.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

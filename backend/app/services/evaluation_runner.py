@@ -175,5 +175,26 @@ def compare_evaluations(baseline: dict, current: dict) -> dict[str, Any]:
         "baseline_band": [baseline_low, baseline_high],
         "current_band": [current_low, current_high],
         "effect_floor": effect_floor,
+        "band_overlap": band_overlap(
+            (baseline_low, baseline_high), (current_low, current_high)
+        ),
     }
+
+
+def band_overlap(baseline_band: tuple[float, float], current_band: tuple[float, float]) -> float:
+    """Jaccard overlap coefficient of two confidence bands.
+
+    Returns 1.0 when the bands are identical, 0.0 when they are disjoint
+    (fully separated). Intermediate values quantify partial overlap, giving a
+    graded confidence measure beyond the binary ``bands_separate`` flag.
+    """
+    b_low, b_high = baseline_band
+    c_low, c_high = current_band
+
+    overlap = max(0.0, min(b_high, c_high) - max(b_low, c_low))
+    union = max(b_high, c_high) - min(b_low, c_low)
+    if union <= 0:
+        # Degenerate (zero-width, coincident) bands: treat as identical.
+        return 1.0
+    return overlap / union
 
