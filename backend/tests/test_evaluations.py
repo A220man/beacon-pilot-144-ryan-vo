@@ -160,3 +160,33 @@ async def test_drift_improvement():
     assert result["significant"] == True
     assert abs(result["difference"] - 0.10) < 1e-10
     assert result["verdict"] == "improvement"
+
+
+@pytest.mark.asyncio
+async def test_band_overlap_coefficient():
+    """band_overlap grades confidence-band separation from 0 (disjoint) to 1 (identical)."""
+    from app.services.evaluation_runner import band_overlap, compare_evaluations
+
+    # Disjoint bands -> 0.0
+    assert band_overlap((0.0, 0.2), (0.5, 0.7)) == 0.0
+    # Identical bands -> 1.0
+    assert band_overlap((0.3, 0.6), (0.3, 0.6)) == 1.0
+    # Partial overlap: intersection 0.1 (0.4..0.5), union 0.5 (0.3..0.8) -> 0.2
+    partial = band_overlap((0.3, 0.5), (0.4, 0.8))
+    assert abs(partial - 0.2) < 1e-9
+
+    # compare_evaluations surfaces the coefficient and it agrees with disjoint verdict
+    disjoint = compare_evaluations(
+        {"mean": 0.8, "confidence_low": 0.75, "confidence_high": 0.85},
+        {"mean": 0.6, "confidence_low": 0.55, "confidence_high": 0.65},
+    )
+    assert disjoint["band_overlap"] == 0.0
+    assert disjoint["verdict"] == "regression"
+
+    # Overlapping bands -> non-zero coefficient, within_noise verdict
+    overlap = compare_evaluations(
+        {"mean": 0.80, "confidence_low": 0.75, "confidence_high": 0.85},
+        {"mean": 0.78, "confidence_low": 0.73, "confidence_high": 0.83},
+    )
+    assert 0.0 < overlap["band_overlap"] < 1.0
+    assert overlap["verdict"] == "within_noise"
