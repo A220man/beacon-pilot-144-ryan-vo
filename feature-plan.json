@@ -111,7 +111,7 @@
     {
       "id": "drift-detection",
       "title": "Model drift detection across releases",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Drift detection algorithm with confidence bands",
         "Historical result storage and comparison",
