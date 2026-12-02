@@ -42,7 +42,7 @@ Tests: `backend/tests/test_evaluations.py`, `frontend/tests/components.test.tsx`
 
 ### drift-detection — Model drift detection across releases
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Drift detection algorithm with confidence bands
