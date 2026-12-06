@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,6 +21,18 @@ class CapsuleCreate(BaseModel):
     claims: list[dict] = Field(default=[])
     content: str = Field(..., min_length=1)
 
+    @field_validator("claims", mode="before")
+    @classmethod
+    def validate_claims_structure(cls, v):
+        if v is None:
+            return v
+        for claim in v:
+            if not isinstance(claim, dict):
+                raise ValueError("Each claim must be a dictionary")
+            if "statement" not in claim:
+                raise ValueError("Each claim must have a 'statement' field")
+        return v
+
 
 class CapsuleUpdate(BaseModel):
     scope: Optional[list[str]] = None
@@ -28,6 +40,18 @@ class CapsuleUpdate(BaseModel):
     invalidated_by: Optional[list[str]] = None
     claims: Optional[list[dict]] = None
     content: Optional[str] = Field(None, min_length=1)
+
+    @field_validator("claims", mode="before")
+    @classmethod
+    def validate_claims_structure(cls, v):
+        if v is None:
+            return v
+        for claim in v:
+            if not isinstance(claim, dict):
+                raise ValueError("Each claim must be a dictionary")
+            if "statement" not in claim:
+                raise ValueError("Each claim must have a 'statement' field")
+        return v
 
 
 class CapsuleResponse(BaseModel):
