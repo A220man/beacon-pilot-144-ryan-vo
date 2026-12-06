@@ -71,3 +71,47 @@ async def test_capsule_freshness_checker():
     result = await check_capsule_freshness(capsule)
     assert result["state"] in [CapsuleFreshness.UNKNOWN, CapsuleFreshness.PROPOSED]
     assert "usable" in result
+@pytest.mark.asyncio
+async def test_capsule_claims_structure_validation():
+    """Test that claims must have a 'statement' field."""
+    from fastapi import HTTPException
+    from app.api.capsules import CapsuleCreate
+
+    # Valid claim with statement
+    valid_create = CapsuleCreate(
+        path="src/test/AGENT_MEMORY.md",
+        scope=["src/test/**"],
+        evidence=["src/test/file.py"],
+        invalidated_by=[],
+        claims=[{"statement": "OAuth callback restores destination", "verifier": "tests/auth/test_callback.py"}],
+        content="# Test\n\nContent",
+    )
+    assert valid_create is not None
+
+    # Invalid claim without statement
+    try:
+        invalid_create = CapsuleCreate(
+            path="src/test/AGENT_MEMORY.md",
+            scope=["src/test/**"],
+            evidence=["src/test/file.py"],
+            invalidated_by=[],
+            claims=[{"verifier": "tests/auth/test_callback.py"}],  # missing "statement"
+            content="# Test\n\nContent",
+        )
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert "statement" in str(e).lower()
+
+    # Invalid claim with non-dict element
+    try:
+        invalid_create = CapsuleCreate(
+            path="src/test/AGENT_MEMORY.md",
+            scope=["src/test/**"],
+            evidence=["src/test/file.py"],
+            invalidated_by=[],
+            claims=["not a dict"],  # not a dict
+            content="# Test\n\nContent",
+        )
+        assert False, "Should have raised ValueError"
+    except ValueError as e:
+        assert "dictionary" in str(e).lower()
