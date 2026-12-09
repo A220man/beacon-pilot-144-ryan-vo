@@ -133,7 +133,7 @@
     {
       "id": "repository-memory",
       "title": "Repository memory capsules (AGENT_MEMORY.md)",
-      "status": "planned",
+      "status": "in_progress",
       "acceptance": [
         "Capsule schema validation (scope, evidence, invalidated_by, claims)",
         "Git-aware freshness checker (check-memory.sh equivalent)",

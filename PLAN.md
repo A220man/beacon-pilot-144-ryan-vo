@@ -56,7 +56,7 @@ Tests: `backend/tests/test_evaluations.py (test_drift_comparison, test_drift_wit
 
 ### repository-memory — Repository memory capsules (AGENT_MEMORY.md)
 
-Status: planned
+Status: in_progress
 
 Acceptance:
 - Capsule schema validation (scope, evidence, invalidated_by, claims)

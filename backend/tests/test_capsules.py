@@ -115,3 +115,42 @@ async def test_capsule_claims_structure_validation():
         assert False, "Should have raised ValueError"
     except ValueError as e:
         assert "dictionary" in str(e).lower()
+
+
+@pytest.mark.asyncio
+async def test_capsule_json_roundtrip():
+    """Test that Capsule model fields round-trip correctly through JSON serialization."""
+    from app.models import Capsule
+    import json
+    
+    # Create a Capsule with all schema fields explicitly set
+    capsule = Capsule(
+        id=1,
+        owner_id=1,
+        path="src/auth/AGENT_MEMORY.md",
+        scope=json.dumps(["src/auth/**", "src/auth/utils.py"]),
+        evidence=json.dumps(["src/auth/session.ts", "src/auth/oauth-state.ts"]),
+        invalidated_by=json.dumps(["src/auth/oauth-state.ts"]),
+        claims=json.dumps([
+            {"statement": "OAuth callback restores destination", "verifier": "tests/auth/test_callback.py"}
+        ]),
+        content="# Test Capsule\n\nThis is a test capsule.",
+        content_hash="abc123",
+        status="proposed",
+    )
+    
+    # Verify fields are stored as JSON strings
+    assert capsule.scope == json.dumps(["src/auth/**", "src/auth/utils.py"])
+    assert capsule.evidence == json.dumps(["src/auth/session.ts", "src/auth/oauth-state.ts"])
+    assert capsule.invalidated_by == json.dumps(["src/auth/oauth-state.ts"])
+    assert capsule.claims == json.dumps([
+        {"statement": "OAuth callback restores destination", "verifier": "tests/auth/test_callback.py"}
+    ])
+    
+    # Verify roundtrip through json.loads
+    assert json.loads(capsule.scope) == ["src/auth/**", "src/auth/utils.py"]
+    assert json.loads(capsule.evidence) == ["src/auth/session.ts", "src/auth/oauth-state.ts"]
+    assert json.loads(capsule.invalidated_by) == ["src/auth/oauth-state.ts"]
+    assert json.loads(capsule.claims) == [
+        {"statement": "OAuth callback restores destination", "verifier": "tests/auth/test_callback.py"}
+    ]
