@@ -33,6 +33,41 @@ class CapsuleCreate(BaseModel):
                 raise ValueError("Each claim must have a 'statement' field")
         return v
 
+    @field_validator("scope", mode="before")
+    @classmethod
+    def validate_scope_paths(cls, v):
+        if v is None:
+            return v
+        from app.api.capsules import validate_capsule_paths
+        try:
+            validate_capsule_paths(v)
+        except ValueError as e:
+            raise ValueError(str(e))
+        return v
+
+    @field_validator("evidence", mode="before")
+    @classmethod
+    def validate_evidence_paths(cls, v):
+        if v is None:
+            return v
+        from app.api.capsules import validate_capsule_paths
+        try:
+            validate_capsule_paths(v)
+        except ValueError as e:
+            raise ValueError(str(e))
+        return v
+
+    @field_validator("invalidated_by", mode="before")
+    @classmethod
+    def validate_invalidated_by_paths(cls, v):
+        if v is None:
+            return v
+        from app.api.capsules import validate_capsule_paths
+        try:
+            validate_capsule_paths(v)
+        except ValueError as e:
+            raise ValueError(str(e))
+        return v
 
 class CapsuleUpdate(BaseModel):
     scope: Optional[list[str]] = None
