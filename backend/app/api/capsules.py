@@ -31,6 +31,12 @@ class CapsuleCreate(BaseModel):
                 raise ValueError("Each claim must be a dictionary")
             if "statement" not in claim:
                 raise ValueError("Each claim must have a 'statement' field")
+            if "verifier" in claim:
+                from app.api.capsules import validate_capsule_paths
+                try:
+                    validate_capsule_paths([claim["verifier"]])
+                except ValueError as e:
+                    raise ValueError(str(e))
         return v
 
     @field_validator("scope", mode="before")
@@ -86,6 +92,12 @@ class CapsuleUpdate(BaseModel):
                 raise ValueError("Each claim must be a dictionary")
             if "statement" not in claim:
                 raise ValueError("Each claim must have a 'statement' field")
+            if "verifier" in claim:
+                from app.api.capsules import validate_capsule_paths
+                try:
+                    validate_capsule_paths([claim["verifier"]])
+                except ValueError as e:
+                    raise ValueError(str(e))
         return v
 
 
